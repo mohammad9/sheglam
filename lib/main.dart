@@ -47,42 +47,41 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
+  String _webUrl = 'https://google.com';
 
-  late List<Widget> _pages;
+  void _onItemTapped(int index) => setState(() => _selectedIndex = index);
+
+  void _openWeb(String url){
+    setState(() {
+      _webUrl = url;
+      _selectedIndex=1;
+    });
+  }
 
   @override
-  void initState() {
-    super.initState();
-    _pages = [
-      const HomePage(),
-      const WebPage(),
+  Widget build(BuildContext context){
+    final pages = [
+      HomePage(openWeb: _openWeb),
+      WebPage(url: _webUrl),
       SettingsPage(
         isDarkMode: widget.isDarkMode,
         onThemeToggle: widget.onThemeToggle,
       ),
     ];
-  }
 
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
 
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Sheglam'),
         centerTitle: true,
       ),
-      body: _pages[_selectedIndex],
+      body: pages[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.web), label: 'Web'),
+          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: 'Store'),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
         ],
       ),
@@ -91,18 +90,78 @@ class _MainScreenState extends State<MainScreen> {
 }
 
 class HomePage extends StatelessWidget {
-  const HomePage();
+  final Function(String) openWeb;
+  HomePage({required this.openWeb, super.key});
+
+  final List<Map<String, String>> items = [
+    {
+      "title": "Glam Store",
+      "image": "https://qitaa2.odoo.com/web/image/12434-dfc24d44/1_Page_146.webp",
+      "url": "https://qitaa2.odoo.com",
+    },
+    {
+      "title": "GitHub",
+      "image": "https://cdn-icons-png.flaticon.com/512/25/25231.png",
+      "url": "https://github.com",
+    },
+    {
+      "title": "Google",
+      "image": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_160x56dp.png",
+      "url": "https://www.google.com",
+    },
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Home Page', style: TextStyle(fontSize: 24)),
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final item = items[index];
+        return InkWell(
+          onTap: () => openWeb(item['url']!),
+          child: Container(
+            height: 120,
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.blueAccent,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 6,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Image.network(
+                  item['image']!,
+                  height: 80,
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  item['title']!,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
 class WebPage extends StatefulWidget {
-  const WebPage();
+  final String url;
+  const WebPage({required this.url, super.key});
 
   @override
   State<WebPage> createState() => _WebPageState();
@@ -110,19 +169,48 @@ class WebPage extends StatefulWidget {
 
 class _WebPageState extends State<WebPage> {
   late final WebViewController _controller;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..loadRequest(Uri.parse('https://flutter.dev'));
+      ..loadRequest(Uri.parse(widget.url))
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) {
+            setState(() => _isLoading = true);
+          },
+          onPageFinished: (_) {
+            setState(() => _isLoading = false);
+          },
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
-    return WebViewWidget(controller: _controller);
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Store'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () => _controller.reload(),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          WebViewWidget(controller: _controller),
+          if (_isLoading)
+            const Center(
+              child: CircularProgressIndicator(),
+            ),
+        ],
+      ),
+    );
   }
 }
 
