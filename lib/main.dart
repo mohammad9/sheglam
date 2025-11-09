@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'infopage.dart';
+import 'airtable_service.dart';
 
 void main() {
   runApp(MyApp());
@@ -71,10 +73,10 @@ class _MainScreenState extends State<MainScreen> {
 
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sheglam'),
-        centerTitle: true,
-      ),
+      //appBar: AppBar(
+       // title: const Text('Sheglam'),
+        //centerTitle: true,
+      //),
       body: pages[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
@@ -97,7 +99,7 @@ class HomePage extends StatelessWidget {
     {
       "title": "Glam Store",
       "image": "https://qitaa2.odoo.com/web/image/12434-dfc24d44/1_Page_146.webp",
-      "url": "https://qitaa2.odoo.com",
+      "url": "https://qitaa2.odoo.com/shop",
     },
     {
       "title": "GitHub",
@@ -106,55 +108,104 @@ class HomePage extends StatelessWidget {
     },
     {
       "title": "Google",
-      "image": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_160x56dp.png",
+      "image":
+      "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_160x56dp.png",
       "url": "https://www.google.com",
     },
   ];
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return InkWell(
-          onTap: () => openWeb(item['url']!),
-          child: Container(
-            height: 120,
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.blueAccent,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Home'),
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return InkWell(
+            onTap: () async {
+              final service = AirtableService();
+
+              // show loading spinner while fetching
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (context) =>
+                const Center(child: CircularProgressIndicator()),
+              );
+
+              // Fetch data from Airtable
+              final description = await service.fetchRecords();
+
+              // Close loading dialog
+              Navigator.pop(context);
+
+              // Show modal with InfoPage
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Image.network(
-                  item['image']!,
-                  height: 80,
-                ),
-                const SizedBox(width: 16),
-                Text(
-                  item['title']!,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                builder: (context) {
+                  final screenHeight = MediaQuery.of(context).size.height;
+                  final screenWidth = MediaQuery.of(context).size.width;
+                  return Container(
+                    height: screenHeight * 0.9,
+                    width: screenWidth * 0.9,
+                    padding: const EdgeInsets.all(16),
+                    child: InfoPage(
+                      title: item['title']!,
+                      url: item['url']!,
+                      description: description, // <-- pulled from Airtable
+                      openWeb: openWeb,
+                    ),
+                  );
+                },
+              );
+            },
+            child: Container(
+              height: 120,
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blueAccent,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
                   ),
-                ),
-              ],
+                ],
+              ),
+              child: Row(
+                children: [
+                  Image.network(
+                    item['image']!,
+                    height: 80,
+                    fit: BoxFit.cover,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      item['title']!,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -250,7 +301,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const ListTile(
           title: Text(
             "Settings",
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 22)//, fontWeight: FontWeight.bold),
           ),
         ),
         const Divider(),
