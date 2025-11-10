@@ -7,7 +7,7 @@ class AirtableService {
   final String apiToken = 'patF6gzYHe2w3dZM0.ac7865be2efff75f0bde9cefcaf52e53af82526cbc7281ccbc9a770b6b433a67';
 
   Future<String> fetchRecords() async {
-    final url = Uri.parse('https://api.airtable.com/v0/$baseId/$tableName?sort[0][field]=Name&sort[0][direction]=asc');
+    final url = Uri.parse('https://api.airtable.com/v0/$baseId/$tableName?sort[0][field]=Index&sort[0][direction]=desc');
 
     try {
       final response = await http.get(

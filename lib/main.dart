@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'infopage.dart';
-import 'airtable_service.dart';
 
 void main() {
   runApp(MyApp());
@@ -49,7 +47,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
-  String _webUrl = 'https://google.com';
+  String _webUrl = 'https://qitaa2.odoo.com/shop';
 
   void _onItemTapped(int index) => setState(() => _selectedIndex = index);
 
@@ -108,10 +106,14 @@ class HomePage extends StatelessWidget {
     },
     {
       "title": "Google",
-      "image":
-      "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_160x56dp.png",
+      "image": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_160x56dp.png",
       "url": "https://www.google.com",
     },
+    {
+      "title": "Fast",
+      "image":"https://fast.com/assets/favicons/favicon-96x96.png",
+      "url": "https://fast.com",
+    }
   ];
 
   @override
@@ -126,6 +128,8 @@ class HomePage extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = items[index];
           return InkWell(
+            onTap:()=> openWeb(item['url']!),
+            /*
             onTap: () async {
               final service = AirtableService();
 
@@ -167,6 +171,7 @@ class HomePage extends StatelessWidget {
                 },
               );
             },
+            */
             child: Container(
               height: 120,
               margin: const EdgeInsets.symmetric(vertical: 8),
