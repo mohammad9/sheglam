@@ -175,7 +175,7 @@ class HomePage extends StatelessWidget {
             child: Container(
               height: 120,
               margin: const EdgeInsets.symmetric(vertical: 8),
-              padding: const EdgeInsets.all(16),
+              //padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.blueAccent,
                 borderRadius: BorderRadius.circular(12),
@@ -187,24 +187,33 @@ class HomePage extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Row(
+              child: Stack(
                 children: [
-                  Image.network(
-                    item['image']!,
-                    height: 80,
-                    fit: BoxFit.cover,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      item['title']!,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                  ClipRRect(
+                   borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      item['image']!,
+                      height: double.infinity,
+                      width: double.infinity,
+                      fit:BoxFit.cover,
                     ),
                   ),
+                Container(
+                  color :Colors.black.withAlpha(72),
+                ),
+                Center(
+                  child : Text(
+                    item['title']!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 24,
+                      color: Colors.white,
+                      shadows: [
+                        Shadow(color: Colors.black, blurRadius: 8)
+                      ]
+                    ) ,
+                  )
+                )
                 ],
               ),
             ),
