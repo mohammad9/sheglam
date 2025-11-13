@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sheglam/launchpage.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 void main() {
@@ -11,6 +12,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  bool _showLaunch = true;
   bool _isDarkMode = false;
 
   void _toggleTheme(bool isDark) {
@@ -19,12 +21,20 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
+  void _enterApp(){
+    setState(() {
+      _showLaunch = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Navbar with WebView & Settings',
       theme: _isDarkMode ? ThemeData.dark() : ThemeData.light(),
-      home: MainScreen(
+      home: _showLaunch
+      ? LaunchPage(onContinue: _enterApp)
+      :MainScreen(
         isDarkMode: _isDarkMode,
         onThemeToggle: _toggleTheme,
       ),
@@ -95,24 +105,24 @@ class HomePage extends StatelessWidget {
 
   final List<Map<String, String>> items = [
     {
-      "title": "Glam Store",
-      "image": "https://qitaa2.odoo.com/web/image/12434-dfc24d44/1_Page_146.webp",
-      "url": "https://qitaa2.odoo.com/shop",
+      "title": "المكياج\n والعناية بالبشرة",
+      "image": "https://i.ibb.co/jZw5nCD6/makeup-2.jpg",
+      "url": "https://www.qitaa.space/shop",
     },
     {
-      "title": "GitHub",
-      "image": "https://cdn-icons-png.flaticon.com/512/25/25231.png",
-      "url": "https://github.com",
+      "title": "ملابس نسائية",
+      "image": "https://i.ibb.co/ns14Bm2j/qitaa.jpg",
+      "url": "https://store.qitaa.space",
     },
     {
-      "title": "Google",
-      "image": "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_160x56dp.png",
-      "url": "https://www.google.com",
+      "title": "ملابس الاطفال",
+      "image": "https://i.ibb.co/Jwc8hWhk/kids.jpg",
+      "url" : "https://kids.qitaa.space",
     },
     {
-      "title": "Fast",
-      "image":"https://fast.com/assets/favicons/favicon-96x96.png",
-      "url": "https://fast.com",
+      "title": "المنتجات الكورية",
+      "image": "https://i.ibb.co/1JPxq6c2/makeup.jpg",
+      "url" : "https://www.qitaa.space/shop?search=&order=&attribute_value=&attribute_value=27-547",
     }
   ];
 
@@ -129,49 +139,6 @@ class HomePage extends StatelessWidget {
           final item = items[index];
           return InkWell(
             onTap:()=> openWeb(item['url']!),
-            /*
-            onTap: () async {
-              final service = AirtableService();
-
-              // show loading spinner while fetching
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) =>
-                const Center(child: CircularProgressIndicator()),
-              );
-
-              // Fetch data from Airtable
-              final description = await service.fetchRecords();
-
-              // Close loading dialog
-              Navigator.pop(context);
-
-              // Show modal with InfoPage
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-                ),
-                builder: (context) {
-                  final screenHeight = MediaQuery.of(context).size.height;
-                  final screenWidth = MediaQuery.of(context).size.width;
-                  return Container(
-                    height: screenHeight * 0.9,
-                    width: screenWidth * 0.9,
-                    padding: const EdgeInsets.all(16),
-                    child: InfoPage(
-                      title: item['title']!,
-                      url: item['url']!,
-                      description: description, // <-- pulled from Airtable
-                      openWeb: openWeb,
-                    ),
-                  );
-                },
-              );
-            },
-            */
             child: Container(
               height: 120,
               margin: const EdgeInsets.symmetric(vertical: 8),
@@ -206,10 +173,11 @@ class HomePage extends StatelessWidget {
                     item['title']!,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 26,
                       color: Colors.white,
+                      fontWeight: FontWeight.bold,
                       shadows: [
-                        Shadow(color: Colors.black, blurRadius: 8)
+                        Shadow(color: Colors.black, blurRadius: 15)
                       ]
                     ) ,
                   )
