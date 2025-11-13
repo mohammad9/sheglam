@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sheglam/launchpage.dart';
+import 'package:sheglam/profilepage.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 void main() {
@@ -60,39 +61,40 @@ class _MainScreenState extends State<MainScreen> {
   String _webUrl = 'https://qitaa2.odoo.com/shop';
 
   void _onItemTapped(int index) => setState(() => _selectedIndex = index);
-
+  //void _onItemTapped(int index){
+   // if (index == 0) setState(() => _selectedIndex = 0);
+    //if (index == 1) setState(() => _selectedIndex = 2);
+  //}
   void _openWeb(String url){
     setState(() {
       _webUrl = url;
-      _selectedIndex=1;
+      _selectedIndex=3;
     });
   }
 
   @override
   Widget build(BuildContext context){
     final pages = [
+      ProfilePage(),
       HomePage(openWeb: _openWeb),
-      WebPage(url: _webUrl),
       SettingsPage(
         isDarkMode: widget.isDarkMode,
         onThemeToggle: widget.onThemeToggle,
       ),
+      WebPage(url: _webUrl),
     ];
 
 
     return Scaffold(
-      //appBar: AppBar(
-       // title: const Text('Sheglam'),
-        //centerTitle: true,
-      //),
       body: pages[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
+        //currentIndex: _selectedIndex == 2 ? 1: _selectedIndex,
+        onTap:_onItemTapped,
         items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.person), label:"حسابي"),
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: 'Store'),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
+          //BottomNavigationBarItem(icon: Icon(Icons.shop), label: 'Store'),
         ],
       ),
     );
@@ -130,7 +132,10 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home'),
+        title: Image.asset('assets/logo2.png',
+            height: 55,
+        ),
+        centerTitle: true,
       ),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
@@ -251,7 +256,7 @@ class SettingsPage extends StatefulWidget{
   final bool isDarkMode;
   final Function(bool) onThemeToggle;
 
-  const SettingsPage({
+  const SettingsPage({super.key,
     required this.isDarkMode,
     required this.onThemeToggle,
   });
