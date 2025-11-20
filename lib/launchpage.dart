@@ -23,7 +23,7 @@ class LaunchPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
-              "Welcome to Sheglam",
+              "Welcome to Qitaa",
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,

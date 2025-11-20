@@ -75,8 +75,8 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context){
     final pages = [
-      ProfilePage(),
       HomePage(openWeb: _openWeb),
+      ProfilePage(),
       SettingsPage(
         isDarkMode: widget.isDarkMode,
         onThemeToggle: widget.onThemeToggle,
@@ -91,8 +91,8 @@ class _MainScreenState extends State<MainScreen> {
         //currentIndex: _selectedIndex == 2 ? 1: _selectedIndex,
         onTap:_onItemTapped,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.person), label:"حسابي"),
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label:"حسابي"),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
           //BottomNavigationBarItem(icon: Icon(Icons.shop), label: 'Store'),
         ],
