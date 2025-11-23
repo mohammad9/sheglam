@@ -6,7 +6,7 @@ class AirtableService {
   final String tableName = 'app';
   final String apiToken = 'patF6gzYHe2w3dZM0.ac7865be2efff75f0bde9cefcaf52e53af82526cbc7281ccbc9a770b6b433a67';
 
-  Future<String> fetchRecords() async {
+  Future<List<Map<String, String>>> fetchRecords() async {
     final url = Uri.parse('https://api.airtable.com/v0/$baseId/$tableName?sort[0][field]=Index&sort[0][direction]=desc');
 
     try {
@@ -19,17 +19,20 @@ class AirtableService {
         final data = json.decode(response.body);
         final records = data['records'] as List;
 
-        final lines = records.reversed.map((r) {
+        final result = records.map<Map<String, String>>((r) {
           final fields = r['fields'];
-          return fields['Name'] ?? ''; // adjust field name
-        }).join('\n');
+          return {
+            'Name': fields['Name'] ?? '',
+            'Image': fields['Image'] ?? '',
+          };
+        }).toList();
 
-        return lines.isEmpty ? "No records found." : lines;
+        return result;
       } else {
-        return "Error: ${response.statusCode}";
+        throw Exception("Error: ${response.statusCode}");
       }
     } catch (e) {
-      return "Failed to load data: $e";
+      return throw Exception("Failed to load data: $e");
     }
   }
 }

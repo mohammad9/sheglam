@@ -8,6 +8,8 @@ void main() {
 }
 
 class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
   @override
   State<MyApp> createState() => _MyAppState();
 }
@@ -47,7 +49,7 @@ class MainScreen extends StatefulWidget {
   final bool isDarkMode;
   final Function(bool) onThemeToggle;
 
-  const MainScreen({
+  const MainScreen({super.key, 
     required this.isDarkMode,
     required this.onThemeToggle,
   });
