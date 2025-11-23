@@ -1,5 +1,5 @@
-# Qitaa
+# Qitaa®
 
-Copyright reserved 2025
+Copyright all rights reserved ©2025
 
 Qitaa online shopping app.
