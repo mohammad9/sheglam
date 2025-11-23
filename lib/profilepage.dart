@@ -36,7 +36,7 @@ class _ProfilePageState extends State<ProfilePage> {
         const Divider(),
         ListTile(
           leading: Icon(Icons.phone),
-          title : Align( alignment: Alignment.centerRight, child: Text("اتصل بنا")),
+          title : Align( alignment: Alignment.centerRight, child: Text("اتصل بنا 24/7")),
           onTap:  _openWhatsApp,
         ),
         const Divider(),

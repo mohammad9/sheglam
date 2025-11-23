@@ -110,23 +110,28 @@ class HomePage extends StatelessWidget {
   final List<Map<String, String>> items = [
     {
       "title": "المكياج\n والعناية بالبشرة",
-      "image": "https://i.ibb.co/jZw5nCD6/makeup-2.jpg",
+      "image": "assets/category_images/makeup.png",
       "url": "https://www.qitaa.space/shop",
     },
     {
       "title": "ملابس نسائية",
-      "image": "https://i.ibb.co/ns14Bm2j/qitaa.jpg",
+      "image": "assets/category_images/qitaa.png",
       "url": "https://store.qitaa.space",
     },
     {
       "title": "ملابس الاطفال",
-      "image": "https://i.ibb.co/Jwc8hWhk/kids.jpg",
+      "image": "assets/category_images/kids.png",
       "url" : "https://kids.qitaa.space",
     },
     {
       "title": "المنتجات الكورية",
-      "image": "https://i.ibb.co/1JPxq6c2/makeup.jpg",
+      "image": "assets/category_images/korea.jpg",
       "url" : "https://www.qitaa.space/shop?search=&order=&attribute_value=&attribute_value=27-547",
+    },
+    {
+      "title": "المنزلية",
+      "image": "assets/category_images/home2.png",
+      "url" : "https://home.qitaa.space/shop?search=&order=&attribute_value=&attribute_value=27-547",
     }
   ];
 
@@ -165,7 +170,7 @@ class HomePage extends StatelessWidget {
                 children: [
                   ClipRRect(
                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
+                    child: Image.asset(
                       item['image']!,
                       height: double.infinity,
                       width: double.infinity,
@@ -241,6 +246,12 @@ class _WebPageState extends State<WebPage> {
           ),
         ],
       ),
+      body: _isLoading
+      ? const Center(child: CircularProgressIndicator())
+      : SizedBox.expand(
+        child: WebViewWidget(controller: _controller),
+      ),
+      /*
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),
@@ -250,6 +261,7 @@ class _WebPageState extends State<WebPage> {
             ),
         ],
       ),
+      */
     );
   }
 }

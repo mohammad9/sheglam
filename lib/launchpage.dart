@@ -19,7 +19,7 @@ class _LaunchPageState extends State<LaunchPage> {
     super.initState();
     _loadAirtable();
 
-    Future.delayed(const Duration(seconds: 3600), (){
+    Future.delayed(const Duration(seconds: 5), (){
       widget.onContinue();
     });
   }
