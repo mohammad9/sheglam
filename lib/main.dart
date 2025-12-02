@@ -116,12 +116,12 @@ class HomePage extends StatelessWidget {
     {
       "title": "ملابس نسائية",
       "image": "assets/category_images/qitaa.png",
-      "url": "https://store.qitaa.space",
+      "url": "https://store.qitaa.space/shop",
     },
     {
       "title": "ملابس الاطفال",
       "image": "assets/category_images/kids.png",
-      "url" : "https://kids.qitaa.space",
+      "url" : "https://kids.qitaa.space/shop",
     },
     {
       "title": "المنتجات الكورية",
@@ -131,7 +131,7 @@ class HomePage extends StatelessWidget {
     {
       "title": "المنزلية",
       "image": "assets/category_images/home2.png",
-      "url" : "https://home.qitaa.space/shop?search=&order=&attribute_value=&attribute_value=27-547",
+      "url" : "https://home.qitaa.space/shop",
     }
   ];
 
