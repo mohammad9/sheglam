@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "32793409884",
+    "project_id": "qitaa-ed480",
+    "storage_bucket": "qitaa-ed480.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:32793409884:android:80922ac60c7f746862e999",
+        "android_client_info": {
+          "package_name": "app.glam.store.sheglam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB80E-Munv5IvycWP5yjAJO-92ZwE3sAHg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
