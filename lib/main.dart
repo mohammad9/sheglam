@@ -209,6 +209,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: navigatorKey,
+      debugShowCheckedModeBanner: false,
       title: 'Navbar with WebView & Settings',
       theme: _isDarkMode ? ThemeData.dark() : ThemeData.light(),
       home: _showLaunch
