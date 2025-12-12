@@ -2,11 +2,15 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:sheglam/launchpage.dart';
 import 'package:sheglam/profilepage.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'firebase_options.dart';
+
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+FlutterLocalNotificationsPlugin();
 
 // Top-level function to handle background messages
 @pragma('vm:entry-point')
@@ -17,6 +21,32 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     print('Title: ${message.notification?.title}');
     print('Body: ${message.notification?.body}');
   }
+}
+
+Future<void> _initializeLocalNotifications() async {
+  const AndroidInitializationSettings initializationSettingsAndroid =
+  AndroidInitializationSettings('@drawable/ic_stat_icon_transparentbg');
+
+  const DarwinInitializationSettings initializationSettingsIOS =
+  DarwinInitializationSettings(
+    requestAlertPermission: true,
+    requestBadgePermission: true,
+    requestSoundPermission: true,
+  );
+
+  const InitializationSettings initializationSettings = InitializationSettings(
+    android: initializationSettingsAndroid,
+    iOS: initializationSettingsIOS,
+  );
+
+  await flutterLocalNotificationsPlugin.initialize(
+    initializationSettings,
+    onDidReceiveNotificationResponse: (NotificationResponse response) {
+      if (kDebugMode) {
+        print('Notification tapped: ${response.payload}');
+      }
+    },
+  );
 }
 
 void main() async {
@@ -51,6 +81,9 @@ void main() async {
     print('Registration Token=$token');
   }
 
+  // Initialize local notifications
+  await _initializeLocalNotifications();
+
   runApp(MyApp());
 }
 
@@ -73,20 +106,17 @@ class _MyAppState extends State<MyApp> {
   }
 
   void _setupFirebaseMessaging() {
-    // Handle foreground messages
-    FirebaseMessaging.onMessage.listen((
-      RemoteMessage message,
-    ) {
+    // Handle foreground notification
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       if (kDebugMode) {
         print('Received foreground message: ${message.messageId}');
-        print('Title: ${message.notification?.title}');
-        print('Body: ${message.notification?.body}');
       }
 
       if (message.notification != null) {
-        _showNotificationDialog(
+        _showLocalNotification(
           message.notification!.title ?? 'Notification',
           message.notification!.body ?? '',
+          message.data,
         );
       }
     });
@@ -112,24 +142,38 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  void _showNotificationDialog(
-    String title,
-    String body,
-  ) {
-    showDialog(
-      context: navigatorKey.currentContext ?? context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(title),
-          content: Text(body),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
+  Future<void> _showLocalNotification(
+      String title,
+      String body,
+      Map<String, dynamic> data,
+      ) async {
+    const AndroidNotificationDetails androidDetails =
+    AndroidNotificationDetails(
+      'default_channel',
+      'Default Notifications',
+      channelDescription: 'Default notification channel',
+      importance: Importance.high,
+      priority: Priority.high,
+      showWhen: true,
+    );
+
+    const DarwinNotificationDetails iOSDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+
+    const NotificationDetails notificationDetails = NotificationDetails(
+      android: androidDetails,
+      iOS: iOSDetails,
+    );
+
+    await flutterLocalNotificationsPlugin.show(
+      data.hashCode,
+      title,
+      body,
+      notificationDetails,
+      payload: data.toString(),
     );
   }
 
