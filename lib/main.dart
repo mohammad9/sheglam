@@ -75,10 +75,14 @@ void main() async {
     print('Permission granted: ${settings.authorizationStatus}');
   }
 
-  String? token = await messaging.getToken();
+  try {
+    String? token = await messaging.getToken();
 
-  if (kDebugMode) {
-    print('Registration Token=$token');
+    if (kDebugMode) {
+      print('Registration Token=$token');
+    }
+  } catch (e) {
+    print('Error getting FCM token: $e');
   }
 
   // Initialize local notifications
