@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyB80E-Munv5IvycWP5yjAJO-92ZwE3sAHg',
-    appId: '1:32793409884:android:80922ac60c7f746862e999',
+    appId: '1:32793409884:android:8051b691b53833b962e999',
     messagingSenderId: '32793409884',
     projectId: 'qitaa-ed480',
     storageBucket: 'qitaa-ed480.firebasestorage.app',
@@ -65,4 +65,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'qitaa-ed480.firebasestorage.app',
     iosBundleId: 'app.glam.store.sheglam',
   );
+
 }

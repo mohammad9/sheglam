@@ -1,4 +1,4 @@
-package app.glam.store.sheglam
+package com.qitaa.app
 
 import io.flutter.embedding.android.FlutterActivity
 
