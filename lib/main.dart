@@ -1,9 +1,15 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:sheglam/launchpage.dart';
 import 'package:sheglam/profilepage.dart';
+import 'package:sheglam/firebase_messaging_service.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   runApp(MyApp());
 }
 
@@ -24,7 +30,7 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  void _enterApp(){
+  void _enterApp() {
     setState(() {
       _showLaunch = false;
     });
@@ -36,11 +42,17 @@ class _MyAppState extends State<MyApp> {
       title: 'Navbar with WebView & Settings',
       theme: _isDarkMode ? ThemeData.dark() : ThemeData.light(),
       home: _showLaunch
-      ? LaunchPage(onContinue: _enterApp)
-      :MainScreen(
-        isDarkMode: _isDarkMode,
-        onThemeToggle: _toggleTheme,
-      ),
+          ? LaunchPage(onContinue: _enterApp)
+          : MainScreen(
+              isDarkMode: _isDarkMode,
+              onThemeToggle: _toggleTheme,
+            ),
+      routes: {
+        '/home': (context) => MainScreen(
+              isDarkMode: _isDarkMode,
+              onThemeToggle: _toggleTheme,
+            ),
+      },
     );
   }
 }
@@ -49,7 +61,8 @@ class MainScreen extends StatefulWidget {
   final bool isDarkMode;
   final Function(bool) onThemeToggle;
 
-  const MainScreen({super.key, 
+  const MainScreen({
+    super.key,
     required this.isDarkMode,
     required this.onThemeToggle,
   });
@@ -61,21 +74,31 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   String _webUrl = 'https://qitaa2.odoo.com/shop';
+  final FirebaseMessagingService _firebaseMessagingService = FirebaseMessagingService();
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize Firebase Messaging after first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _firebaseMessagingService.initialize(context);
+    });
+  }
 
   void _onItemTapped(int index) => setState(() => _selectedIndex = index);
   //void _onItemTapped(int index){
-   // if (index == 0) setState(() => _selectedIndex = 0);
-    //if (index == 1) setState(() => _selectedIndex = 2);
+  // if (index == 0) setState(() => _selectedIndex = 0);
+  //if (index == 1) setState(() => _selectedIndex = 2);
   //}
-  void _openWeb(String url){
+  void _openWeb(String url) {
     setState(() {
       _webUrl = url;
-      _selectedIndex=3;
+      _selectedIndex = 3;
     });
   }
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     final pages = [
       HomePage(openWeb: _openWeb),
       ProfilePage(),
@@ -86,15 +109,14 @@ class _MainScreenState extends State<MainScreen> {
       WebPage(url: _webUrl),
     ];
 
-
     return Scaffold(
       body: pages[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         //currentIndex: _selectedIndex == 2 ? 1: _selectedIndex,
-        onTap:_onItemTapped,
+        onTap: _onItemTapped,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label:"حسابي"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "حسابي"),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
           //BottomNavigationBarItem(icon: Icon(Icons.shop), label: 'Store'),
         ],
@@ -121,17 +143,17 @@ class HomePage extends StatelessWidget {
     {
       "title": "ملابس الاطفال",
       "image": "assets/category_images/kids.png",
-      "url" : "https://kids.qitaa.space/shop",
+      "url": "https://kids.qitaa.space/shop",
     },
     {
       "title": "المنتجات الكورية",
       "image": "assets/category_images/korea.jpg",
-      "url" : "https://www.qitaa.space/shop?search=&order=&attribute_value=&attribute_value=27-547",
+      "url": "https://www.qitaa.space/shop?search=&order=&attribute_value=&attribute_value=27-547",
     },
     {
       "title": "المنزلية",
       "image": "assets/category_images/home2.png",
-      "url" : "https://home.qitaa.space/shop",
+      "url": "https://home.qitaa.space/shop",
     }
   ];
 
@@ -139,8 +161,9 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Image.asset('assets/logo2.png',
-            height: 55,
+        title: Image.asset(
+          'assets/logo2.png',
+          height: 55,
         ),
         centerTitle: true,
       ),
@@ -150,7 +173,7 @@ class HomePage extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = items[index];
           return InkWell(
-            onTap:()=> openWeb(item['url']!),
+            onTap: () => openWeb(item['url']!),
             child: Container(
               height: 120,
               margin: const EdgeInsets.symmetric(vertical: 8),
@@ -169,31 +192,27 @@ class HomePage extends StatelessWidget {
               child: Stack(
                 children: [
                   ClipRRect(
-                   borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
                       item['image']!,
                       height: double.infinity,
                       width: double.infinity,
-                      fit:BoxFit.cover,
+                      fit: BoxFit.cover,
                     ),
                   ),
-                Container(
-                  color :Colors.black.withAlpha(72),
-                ),
-                Center(
-                  child : Text(
+                  Container(
+                    color: Colors.black.withAlpha(72),
+                  ),
+                  Center(
+                      child: Text(
                     item['title']!,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 26,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      shadows: [
-                        Shadow(color: Colors.black, blurRadius: 15)
-                      ]
-                    ) ,
-                  )
-                )
+                        fontSize: 26,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        shadows: [Shadow(color: Colors.black, blurRadius: 15)]),
+                  ))
                 ],
               ),
             ),
@@ -247,10 +266,10 @@ class _WebPageState extends State<WebPage> {
         ],
       ),
       body: _isLoading
-      ? const Center(child: CircularProgressIndicator())
-      : SizedBox.expand(
-        child: WebViewWidget(controller: _controller),
-      ),
+          ? const Center(child: CircularProgressIndicator())
+          : SizedBox.expand(
+              child: WebViewWidget(controller: _controller),
+            ),
       /*
       body: Stack(
         children: [
@@ -266,11 +285,12 @@ class _WebPageState extends State<WebPage> {
   }
 }
 
-class SettingsPage extends StatefulWidget{
+class SettingsPage extends StatefulWidget {
   final bool isDarkMode;
   final Function(bool) onThemeToggle;
 
-  const SettingsPage({super.key,
+  const SettingsPage({
+    super.key,
     required this.isDarkMode,
     required this.onThemeToggle,
   });
@@ -287,23 +307,21 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     _darkMode = widget.isDarkMode;
   }
-    void _toggleSwtich(bool value){
-      setState(() {
-        _darkMode = value;
-      });
-      widget.onThemeToggle(value);
-    }
 
+  void _toggleSwtich(bool value) {
+    setState(() {
+      _darkMode = value;
+    });
+    widget.onThemeToggle(value);
+  }
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return ListView(
       children: [
         const ListTile(
-          title: Text(
-            "Settings",
-            style: TextStyle(fontSize: 22)//, fontWeight: FontWeight.bold),
-          ),
+          title: Text("Settings", style: TextStyle(fontSize: 22) //, fontWeight: FontWeight.bold),
+              ),
         ),
         const Divider(),
         SwitchListTile(
