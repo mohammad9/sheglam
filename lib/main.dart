@@ -375,7 +375,9 @@ class _WebPageState extends State<WebPage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : SizedBox.expand(
-              child: WebViewWidget(controller: _controller),
+              child: _SwipeRightBlocker(
+                child: WebViewWidget(controller: _controller),
+              ),
             ),
     );
   }
@@ -431,6 +433,70 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
+// Widget لمنع swipe left داخل WebView
+class _SwipeRightBlocker extends StatefulWidget {
+  final Widget child;
+
+  const _SwipeRightBlocker({required this.child});
+
+  @override
+  State<_SwipeRightBlocker> createState() => _SwipeRightBlockerState();
+}
+
+class _SwipeRightBlockerState extends State<_SwipeRightBlocker> {
+  double? _startX;
+  int? _pointerId;
+  bool _blockingSwipeLeft = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (event) {
+        _startX = event.position.dx;
+        _pointerId = event.pointer;
+        _blockingSwipeLeft = false;
+      },
+      onPointerMove: (event) {
+        if (_pointerId == event.pointer && _startX != null) {
+          final double deltaX = event.position.dx - _startX!;
+          // إذا كان swipe left (من اليمين لليسار)، منعه
+          if (deltaX < -5) {
+            setState(() {
+              _blockingSwipeLeft = true;
+            });
+          }
+        }
+      },
+      onPointerUp: (event) {
+        if (_pointerId == event.pointer) {
+          _pointerId = null;
+          if (_blockingSwipeLeft) {
+            setState(() {
+              _blockingSwipeLeft = false;
+            });
+          }
+          _startX = null;
+        }
+      },
+      onPointerCancel: (event) {
+        if (_pointerId == event.pointer) {
+          _pointerId = null;
+          if (_blockingSwipeLeft) {
+            setState(() {
+              _blockingSwipeLeft = false;
+            });
+          }
+          _startX = null;
+        }
+      },
+      child: AbsorbPointer(
+        absorbing: _blockingSwipeLeft,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 // Widget للتعامل مع swipe gestures للعودة من WebPage
 class _SwipeBackDetector extends StatefulWidget {
   final Widget child;
@@ -448,44 +514,66 @@ class _SwipeBackDetector extends StatefulWidget {
 class _SwipeBackDetectorState extends State<_SwipeBackDetector> {
   double? _startX;
   double? _currentX;
-  static const double _edgeThreshold = 30.0; // المسافة من الحافة اليسرى (مخفضة)
-  static const double _swipeThreshold = 80.0; // الحد الأدنى لمسافة swipe (مخفضة)
+  bool _isSwipeLeft = false; // لتتبع إذا كان swipe left
+  static const double _edgeThreshold = 30.0; // المسافة من الحافة اليسرى
+  static const double _swipeThreshold = 80.0; // الحد الأدنى لمسافة swipe
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      // استخدام translucent للسماح لـ WebView بالعمل
-      behavior: HitTestBehavior.translucent,
+      // استخدام opaque لمنع gestures من الوصول لـ WebView
+      behavior: HitTestBehavior.opaque,
       onHorizontalDragStart: (details) {
-        // السماح بـ swipe من الحافة اليسرى أو من أي مكان إذا كان سريعاً
         _startX = details.globalPosition.dx;
         _currentX = _startX;
+        _isSwipeLeft = false;
       },
       onHorizontalDragUpdate: (details) {
         if (_startX != null) {
           _currentX = details.globalPosition.dx;
+          final double deltaX = _currentX! - _startX!;
+
+          // إذا كان swipe left (من اليمين لليسار)، منعه تماماً
+          if (deltaX < 0) {
+            _isSwipeLeft = true;
+            // لا نسمح للحركة بالاستمرار
+            return;
+          }
         }
       },
       onHorizontalDragEnd: (details) {
-        if (_startX != null && _currentX != null) {
+        // فقط معالجة swipe right (من اليسار لليمين)
+        if (_startX != null && _currentX != null && !_isSwipeLeft) {
           final double deltaX = _currentX! - _startX!;
           final double velocity = details.primaryVelocity ?? 0;
 
-          // التحقق من أن swipe يبدأ من الحافة اليسرى ويكون swipe left
-          // primaryVelocity > 0 يعني swipe من اليسار لليمين (back gesture)
-          if (_startX! <= _edgeThreshold) {
-            // swipe من الحافة اليسرى
+          // فقط swipe RIGHT (من اليسار لليمين) مسموح
+          // deltaX > 0 يعني swipe من اليسار لليمين
+          // primaryVelocity > 0 يعني swipe من اليسار لليمين
+
+          // التحقق من swipe من الحافة اليسرى
+          final bool isFromLeftEdge = _startX! <= _edgeThreshold;
+
+          // التحقق من swipe right (من اليسار لليمين)
+          final bool isSwipeRight = deltaX > 0 && velocity >= 0;
+
+          if (isFromLeftEdge) {
+            // swipe من الحافة اليسرى - يجب أن يكون swipe right
             if (deltaX > _swipeThreshold || velocity > 400) {
               widget.onSwipeBack();
             }
-          } else if (velocity > 600 && deltaX > 50) {
-            // إذا كان swipe سريعاً من أي مكان
+          } else if (isSwipeRight && (deltaX > _swipeThreshold || velocity > 600)) {
+            // swipe right سريع من أي مكان في الشاشة
             widget.onSwipeBack();
           }
         }
         _startX = null;
         _currentX = null;
+        _isSwipeLeft = false;
       },
+      // منع جميع gestures الأخرى من الوصول لـ WebView عند swipe left
+      onTap: () {},
+      onLongPress: () {},
       child: widget.child,
     );
   }
