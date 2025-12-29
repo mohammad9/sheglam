@@ -39,6 +39,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Navbar with WebView & Settings',
       theme: _isDarkMode ? ThemeData.dark() : ThemeData.light(),
       home: _showLaunch
@@ -75,50 +76,129 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   String _webUrl = 'https://qitaa2.odoo.com/shop';
   final FirebaseMessagingService _firebaseMessagingService = FirebaseMessagingService();
+  late PageController _pageController;
+  int? _previousPageIndex; // تتبع الصفحة السابقة قبل فتح WebPage
+  final GlobalKey<_WebPageState> _webPageKey = GlobalKey<_WebPageState>();
 
   @override
   void initState() {
     super.initState();
+    _pageController = PageController(initialPage: _selectedIndex);
     // Initialize Firebase Messaging after first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _firebaseMessagingService.initialize(context);
     });
   }
 
-  void _onItemTapped(int index) => setState(() => _selectedIndex = index);
-  //void _onItemTapped(int index){
-  // if (index == 0) setState(() => _selectedIndex = 0);
-  //if (index == 1) setState(() => _selectedIndex = 2);
-  //}
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+      _previousPageIndex = null; // Reset عند التنقل عبر bottom bar
+    });
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _onPageChanged(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
   void _openWeb(String url) {
     setState(() {
       _webUrl = url;
-      _selectedIndex = 3;
+      _previousPageIndex = _selectedIndex; // حفظ الصفحة الحالية قبل فتح WebPage
     });
+  }
+
+  Future<void> _closeWeb() async {
+    if (_previousPageIndex != null) {
+      // التحقق من أن WebView يمكنه العودة للخلف
+      if (_webPageKey.currentState != null) {
+        final canGoBack = await _webPageKey.currentState!._controller.canGoBack();
+        if (canGoBack) {
+          // العودة داخل WebView (مثل من صفحة وصف المنتج إلى صفحة المنتجات)
+          await _webPageKey.currentState!._controller.goBack();
+          return;
+        }
+      }
+
+      // إذا لم يكن هناك صفحة سابقة في WebView، العودة إلى Home
+      setState(() {
+        _selectedIndex = _previousPageIndex!;
+        _previousPageIndex = null;
+      });
+      _pageController.animateToPage(
+        _selectedIndex,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
+    final mainPages = [
       HomePage(openWeb: _openWeb),
       ProfilePage(),
       SettingsPage(
         isDarkMode: widget.isDarkMode,
         onThemeToggle: widget.onThemeToggle,
       ),
-      WebPage(url: _webUrl),
     ];
 
     return Scaffold(
-      body: pages[_selectedIndex],
+      body: Stack(
+        children: [
+          // الصفحات الرئيسية مع swipe
+          PageView(
+            controller: _pageController,
+            onPageChanged: _onPageChanged,
+            children: mainPages,
+          ),
+          // WebPage كـ overlay عندما يكون مفتوح
+          if (_previousPageIndex != null)
+            Positioned.fill(
+              child: PopScope(
+                canPop: false,
+                onPopInvokedWithResult: (bool didPop, dynamic result) async {
+                  if (!didPop) {
+                    await _closeWeb();
+                  }
+                },
+                child: _SwipeBackDetector(
+                  onSwipeBack: () async {
+                    await _closeWeb();
+                  },
+                  child: WebPage(
+                    key: _webPageKey,
+                    url: _webUrl,
+                    onBack: () async {
+                      await _closeWeb();
+                    },
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
-        //currentIndex: _selectedIndex == 2 ? 1: _selectedIndex,
+        currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "حسابي"),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
-          //BottomNavigationBarItem(icon: Icon(Icons.shop), label: 'Store'),
         ],
       ),
     );
@@ -225,7 +305,12 @@ class HomePage extends StatelessWidget {
 
 class WebPage extends StatefulWidget {
   final String url;
-  const WebPage({required this.url, super.key});
+  final VoidCallback? onBack;
+  const WebPage({
+    required this.url,
+    this.onBack,
+    super.key,
+  });
 
   @override
   State<WebPage> createState() => _WebPageState();
@@ -234,6 +319,9 @@ class WebPage extends StatefulWidget {
 class _WebPageState extends State<WebPage> {
   late final WebViewController _controller;
   bool _isLoading = true;
+
+  // Expose controller for external access
+  WebViewController get controller => _controller;
 
   @override
   void initState() {
@@ -253,10 +341,29 @@ class _WebPageState extends State<WebPage> {
       );
   }
 
+  Future<void> _handleBack() async {
+    // التحقق من أن WebView يمكنه العودة للخلف
+    if (await _controller.canGoBack()) {
+      // العودة داخل WebView (مثل من صفحة وصف المنتج إلى صفحة المنتجات)
+      await _controller.goBack();
+    } else {
+      // إذا لم يكن هناك صفحة سابقة في WebView، العودة إلى Home
+      if (widget.onBack != null) {
+        widget.onBack!();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: widget.onBack != null
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: _handleBack,
+              )
+            : null,
         title: const Text('Store'),
         actions: [
           IconButton(
@@ -270,17 +377,6 @@ class _WebPageState extends State<WebPage> {
           : SizedBox.expand(
               child: WebViewWidget(controller: _controller),
             ),
-      /*
-      body: Stack(
-        children: [
-          WebViewWidget(controller: _controller),
-          if (_isLoading)
-            const Center(
-              child: CircularProgressIndicator(),
-            ),
-        ],
-      ),
-      */
     );
   }
 }
@@ -331,6 +427,66 @@ class _SettingsPageState extends State<SettingsPage> {
           secondary: Icon(Icons.dark_mode),
         )
       ],
+    );
+  }
+}
+
+// Widget للتعامل مع swipe gestures للعودة من WebPage
+class _SwipeBackDetector extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onSwipeBack;
+
+  const _SwipeBackDetector({
+    required this.child,
+    required this.onSwipeBack,
+  });
+
+  @override
+  State<_SwipeBackDetector> createState() => _SwipeBackDetectorState();
+}
+
+class _SwipeBackDetectorState extends State<_SwipeBackDetector> {
+  double? _startX;
+  double? _currentX;
+  static const double _edgeThreshold = 30.0; // المسافة من الحافة اليسرى (مخفضة)
+  static const double _swipeThreshold = 80.0; // الحد الأدنى لمسافة swipe (مخفضة)
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      // استخدام translucent للسماح لـ WebView بالعمل
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: (details) {
+        // السماح بـ swipe من الحافة اليسرى أو من أي مكان إذا كان سريعاً
+        _startX = details.globalPosition.dx;
+        _currentX = _startX;
+      },
+      onHorizontalDragUpdate: (details) {
+        if (_startX != null) {
+          _currentX = details.globalPosition.dx;
+        }
+      },
+      onHorizontalDragEnd: (details) {
+        if (_startX != null && _currentX != null) {
+          final double deltaX = _currentX! - _startX!;
+          final double velocity = details.primaryVelocity ?? 0;
+
+          // التحقق من أن swipe يبدأ من الحافة اليسرى ويكون swipe left
+          // primaryVelocity > 0 يعني swipe من اليسار لليمين (back gesture)
+          if (_startX! <= _edgeThreshold) {
+            // swipe من الحافة اليسرى
+            if (deltaX > _swipeThreshold || velocity > 400) {
+              widget.onSwipeBack();
+            }
+          } else if (velocity > 600 && deltaX > 50) {
+            // إذا كان swipe سريعاً من أي مكان
+            widget.onSwipeBack();
+          }
+        }
+        _startX = null;
+        _currentX = null;
+      },
+      child: widget.child,
     );
   }
 }
