@@ -169,25 +169,30 @@ class _MainScreenState extends State<MainScreen> {
           // WebPage كـ overlay عندما يكون مفتوح
           if (_previousPageIndex != null)
             Positioned.fill(
-              child: PopScope(
-                canPop: false,
-                onPopInvokedWithResult: (bool didPop, dynamic result) async {
-                  if (!didPop) {
-                    await _closeWeb();
-                  }
-                },
-                child: _SwipeBackDetector(
-                  onSwipeBack: () async {
-                    await _closeWeb();
-                  },
-                  child: WebPage(
+              child: Stack(
+                children: [
+                  WebPage(
                     key: _webPageKey,
                     url: _webUrl,
-                    onBack: () async {
-                      await _closeWeb();
-                    },
+                    onBack: () async => await _closeWeb(),
                   ),
-                ),
+
+                  // 👈 Edge swipe detector (30px فقط)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 24, // حافة صغيرة جدًا
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onHorizontalDragEnd: (details) {
+                        if (details.primaryVelocity != null && details.primaryVelocity! > 400) {
+                          _closeWeb();
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
         ],
@@ -372,13 +377,7 @@ class _WebPageState extends State<WebPage> {
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SizedBox.expand(
-              child: _SwipeRightBlocker(
-                child: WebViewWidget(controller: _controller),
-              ),
-            ),
+      body: _isLoading ? const Center(child: CircularProgressIndicator()) : WebViewWidget(controller: _controller),
     );
   }
 }
