@@ -3,13 +3,18 @@ import '../models/item.dart';
 
 class GridItemCard extends StatelessWidget {
   final Item item;
+  final Function(String) openWeb;
 
-  const GridItemCard({super.key, required this.item});
+  const GridItemCard({super.key, required this.item, required this.openWeb});
 
   @override
   Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
+      child: InkWell(
+       onTap: (){
+         openWeb(item.productUrl);
+       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -32,15 +37,9 @@ class GridItemCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  item.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
                 const SizedBox(height: 4),
                 Text(
-                  "\$${item.price}",
+                  "IQD ${item.price}",
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -53,6 +52,7 @@ class GridItemCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

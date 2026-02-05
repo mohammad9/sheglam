@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../models/item.dart';
+import 'package:sheglam/itemgridpage.dart';
 
-class ItemCard extends StatelessWidget {
-  final Item item;
+class PackageCard extends StatelessWidget {
+  final Package package;
   final VoidCallback? onTap;
+  final Function(String) openWeb;
 
-  const ItemCard({
+  const PackageCard({
     super.key,
-    required this.item,
+    required this.package,
     this.onTap,
+    required this.openWeb,
   });
 
   @override
@@ -16,7 +19,18 @@ class ItemCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: (){
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ItemGridScreen(
+                parentItem: package,
+                gridItems: package.items, // or a filtered list per item
+                openWeb: openWeb,
+              ),
+            ),
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -25,7 +39,7 @@ class ItemCard extends StatelessWidget {
                 height: 100,
                 width: 100,
                 child: Image.network(
-                  item.image,
+                  package.image,
                   fit: BoxFit.cover,
                 ),
               ),
@@ -35,26 +49,19 @@ class ItemCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.title,
+                      package.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      item.description,
+                      package.description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      "\$${item.price}",
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
                   ],
                 ),
               ),

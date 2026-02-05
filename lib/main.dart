@@ -117,6 +117,7 @@ class _MainScreenState extends State<MainScreen> {
 
   void _openWeb(String url) {
     setState(() {
+      print("openweb called");
       _webUrl = url;
       _previousPageIndex = _selectedIndex; // حفظ الصفحة الحالية قبل فتح WebPage
     });
@@ -156,7 +157,7 @@ class _MainScreenState extends State<MainScreen> {
       //   isDarkMode: widget.isDarkMode,
       //   onThemeToggle: widget.onThemeToggle,
       // ),
-      ItemsScreen(),
+      ItemsScreen(openWeb: _openWeb),
     ];
 
     return Scaffold(

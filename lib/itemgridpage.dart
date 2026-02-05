@@ -1,58 +1,37 @@
 import 'package:flutter/material.dart';
 import '../models/item.dart';
+import '../widgets/griditemcard.dart';
 
-class GridItemCard extends StatelessWidget {
-  final Item item;
+class ItemGridScreen extends StatelessWidget {
+  final Package parentItem;
+  final List<Item> gridItems;
+  final Function(String) openWeb;
 
-  const GridItemCard({super.key, required this.item});
+  const ItemGridScreen({
+    super.key,
+    required this.parentItem,
+    required this.gridItems,
+    required this.openWeb,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Image on top
-          Expanded(
-            child: Image.network(
-              item.image,
-              fit: BoxFit.cover,
-            ),
+    return Scaffold(
+      appBar: AppBar(title: Text(parentItem.title)),
+      body: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: GridView.builder(
+          itemCount: gridItems.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2, // 2 columns
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.7, // makes card taller
           ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  item.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  "\$${item.price}",
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          itemBuilder: (context, index) {
+            return GridItemCard(item: gridItems[index], openWeb: openWeb);
+          },
+        ),
       ),
     );
   }

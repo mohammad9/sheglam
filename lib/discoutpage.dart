@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../models/item.dart';
-import '../widgets/itemcard.dart';
-import 'package:sheglam/item_service.dart';
+import '../widgets/packagecard.dart';
+import 'package:sheglam/airtable_service.dart';
 
 class ItemsScreen extends StatelessWidget {
-  const ItemsScreen({super.key});
+  final Function(String) openWeb;
+  ItemsScreen({required this.openWeb,super.key});
+  final AirtableService service = AirtableService();
+  late final Future<List<Package>> futurePackages = service.fetchDiscountedPackages();
 
   @override
   Widget build(BuildContext context) {
@@ -12,8 +15,8 @@ class ItemsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Items'),
       ),
-      body: FutureBuilder<List<Item>>(
-        future: fetchItems(),
+      body: FutureBuilder<List<Package>>(
+        future: futurePackages,
         builder: (context, snapshot) {
           return switch (snapshot.connectionState) {
             ConnectionState.waiting =>
@@ -27,8 +30,9 @@ class ItemsScreen extends StatelessWidget {
               itemCount: snapshot.data!.length,
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
-                return ItemCard(
-                  item: snapshot.data![index],
+                return PackageCard(
+                  package: snapshot.data![index],
+                  openWeb: openWeb,
                 );
               },
             ),
