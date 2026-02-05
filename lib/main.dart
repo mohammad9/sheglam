@@ -1,6 +1,7 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:sheglam/discoutpage.dart';
 import 'package:sheglam/launchpage.dart';
 import 'package:sheglam/profilepage.dart';
 import 'package:sheglam/firebase_messaging_service.dart';
@@ -151,10 +152,11 @@ class _MainScreenState extends State<MainScreen> {
     final mainPages = [
       HomePage(openWeb: _openWeb),
       ProfilePage(),
-      SettingsPage(
-        isDarkMode: widget.isDarkMode,
-        onThemeToggle: widget.onThemeToggle,
-      ),
+      // SettingsPage(
+      //   isDarkMode: widget.isDarkMode,
+      //   onThemeToggle: widget.onThemeToggle,
+      // ),
+      ItemsScreen(),
     ];
 
     return Scaffold(
@@ -211,8 +213,9 @@ class _MainScreenState extends State<MainScreen> {
         onTap: _onItemTapped,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: "حسابي"),
+          // BottomNavigationBarItem(icon: Icon(Icons.person), label: "حسابي"),
           BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
+          BottomNavigationBarItem(icon: Icon(Icons.percent), label: "Discounts")
         ],
       ),
     );
